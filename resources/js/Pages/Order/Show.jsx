@@ -1,7 +1,9 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Box, Paper, useTheme } from "@mui/material";
 import ClientLayout from "@/Layouts/AuthenticatedLayout";
 import { motion } from "framer-motion";
+import { usePage } from "@inertiajs/react";
+import { useSnackbar } from "notistack";
 import { processConsentData } from "@/Pages/Order/Components/orderDisplay";
 import { containerVariants } from "@/Pages/Order/Components/orderMotion";
 import OrderHeader from "@/Pages/Order/Components/Show/OrderHeader";
@@ -21,6 +23,17 @@ import StatusTimelineCard from "@/Pages/Order/Components/Show/StatusTimelineCard
  */
 const Show = ({ order: { consents, ...restOrder }, patients = [] }) => {
     const theme = useTheme();
+    const { props } = usePage();
+    const { enqueueSnackbar } = useSnackbar();
+
+    // A message flashed on the way here, e.g. by the report download when the
+    // lab has no file for this order.
+    useEffect(() => {
+        if (!props.status) return;
+        enqueueSnackbar(props.status, {
+            variant: props.error ? "warning" : "success",
+        });
+    }, [props.status, props.error, enqueueSnackbar]);
 
     const { restConsents, consentForm } = processConsentData(consents);
 
