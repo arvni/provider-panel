@@ -337,13 +337,19 @@ class OrderImportController extends Controller
     private function createSample(array $sampleData, int $userId, ?int $collectRequestId = null): Sample
     {
         $sampleType = $this->findOrCreateSampleType($sampleData['sampleType']);
-        $patient = Patient::where('server_id', $sampleData['patientId'])->first();
+        // The same lab patient can exist in several centers, one row each: only
+        // this center's row is the sample's patient.
+        $patient = Patient::where('user_id', $userId)
+            ->where('server_id', $sampleData['patientId'])
+            ->first();
 
         // Find material by barcode if provided. LIS carries the sample barcode
         // in the `sampleId` field, so match the material against that.
         $materialId = null;
         if (! empty($sampleData['sampleId'])) {
-            $material = Material::where('barcode', $sampleData['sampleId'])->first();
+            $material = Material::where('user_id', $userId)
+                ->where('barcode', $sampleData['sampleId'])
+                ->first();
             if ($material) {
                 $materialId = $material->id;
             }

@@ -264,4 +264,34 @@ class OrderWebhookSyncTest extends TestCase
         $this->assertDatabaseHas('samples', ['sampleId' => 'BC-2', 'collect_request_id' => $first->id]);
         $this->assertDatabaseHas('orders', ['server_id' => 1001, 'collect_request_id' => $second->id]);
     }
+
+    /**
+     * The same lab patient can have a row in another center. The sample must
+     * point at this center's row, never at the other center's (found first).
+     */
+    public function test_import_links_the_sample_to_this_centers_patient_not_another_centers(): void
+    {
+        $other = User::factory()->create(['referrer_id' => 7]);
+        $otherPatient = Patient::factory()->create(['user_id' => $other->id, 'server_id' => 5001]);
+        $user = User::factory()->create(['referrer_id' => 42]);
+
+        $this->postSigned('api.webhooks.orders.import', $this->orderPayload(42))->assertOk();
+
+        $ownPatient = Patient::where('user_id', $user->id)->where('server_id', 5001)->sole();
+        $sample = Sample::sole();
+        $this->assertSame($ownPatient->id, $sample->patient_id);
+        $this->assertNotSame($otherPatient->id, $sample->patient_id);
+    }
+
+    public function test_update_links_the_sample_to_this_centers_patient_not_another_centers(): void
+    {
+        $other = User::factory()->create(['referrer_id' => 7]);
+        Patient::factory()->create(['user_id' => $other->id, 'server_id' => 5001]);
+        $user = User::factory()->create(['referrer_id' => 42]);
+
+        $this->postSigned('api.orders.update-by-webhook', $this->orderPayload(42))->assertOk();
+
+        $ownPatient = Patient::where('user_id', $user->id)->where('server_id', 5001)->sole();
+        $this->assertSame($ownPatient->id, Sample::sole()->patient_id);
+    }
 }

@@ -349,7 +349,11 @@ class OrderUpdateWebhookController extends Controller
     {
         $sampleType = $this->findOrCreateSampleType($sampleData['sampleType']);
 
-        $patient = Patient::where('server_id', $sampleData['patientId'])->first();
+        // The same lab patient can exist in several centers, one row each: only
+        // this center's row is the sample's patient.
+        $patient = Patient::where('user_id', $userId)
+            ->where('server_id', $sampleData['patientId'])
+            ->first();
 
         $sample = null;
         if (! empty($sampleData['sampleId'])) {
