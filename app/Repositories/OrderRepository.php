@@ -141,7 +141,8 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             });
         }
         if (isset($filters['user_name'])) {
-            $this->query->search('User.name', $filters['user_name']);
+            // The user who placed it or their center: a center can have several users.
+            $this->query->search($filters['user_name'], ['User.name', 'referrer.name']);
         }
 
         if (isset($filters['patient_full_name'])) {
