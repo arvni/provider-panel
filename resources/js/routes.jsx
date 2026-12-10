@@ -133,6 +133,12 @@ const routes = [
                 icon: <GroupsIcon/>,
             },
             {
+                title: "Centers & Teams",
+                route: route("admin.referrers.index"),
+                permission: 'Admin.User.Index',
+                icon: <PeopleIcon/>,
+            },
+            {
                 title: "Add New User",
                 route: route("admin.users.create"),
                 permission: 'Admin.User.Create',

@@ -4,11 +4,12 @@ namespace App\Console\Commands;
 
 use App\Exceptions\ApiServiceException;
 use App\Models\Referrer;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\ApiService;
+use App\Services\TeamInvites;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 
 class SyncReferrers extends Command
 {
@@ -31,8 +32,11 @@ class SyncReferrers extends Command
      *
      * @throws ApiServiceException
      */
-    public function handle()
+    private TeamInvites $invites;
+
+    public function handle(TeamInvites $invites)
     {
+        $this->invites = $invites;
         $this->info('fetch referrers from server :'.config('api.referrers_path'));
         $url = config('api.server_url').config('api.referrers_path');
         $data = ApiService::get($url);
@@ -71,26 +75,7 @@ class SyncReferrers extends Command
         $users = User::where('referrer_id', $record->id)->orderBy('id')->get();
 
         if ($users->isEmpty()) {
-            $owner = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'email_verified_at' => now(),
-                'password' => Hash::make('P@ssw0rd'),
-                'remember_token' => Str::random(10),
-                'userName' => fake()->userName(),
-                'meta' => [
-                    'billing' => $data['billingInfo'] ?? [],
-                    'contact' => $data['contactInfo'] ?? [],
-                ],
-                'referrer_id' => $record->id,
-                'mobile' => $data['phoneNo'],
-                'active' => $data['isActive'],
-            ]);
-
-            // Newly synced providers get the default provider role so they
-            // have provider-facing access (role-less users have none).
-            $owner->assignRole(User::PROVIDER_ROLE);
-            $record->update(['owner_user_id' => $owner->id]);
+            $this->createOwner($record, $data);
 
             return;
         }
@@ -111,5 +96,29 @@ class SyncReferrers extends Command
                 $user->save();
             }
         }
+    }
+
+    /**
+     * A new center's first user: its LIS email, invited to set a password,
+     * with the default provider role.
+     */
+    private function createOwner(Referrer $record, array $data): void
+    {
+        $email = $data['email'] ?? null;
+        if (! $email || User::where('email', $email)->exists()) {
+            Log::warning('sync:referrers could not create a user for a new center', [
+                'referrer_id' => $record->id,
+                'reason' => $email ? 'email already has an account' : 'no email',
+            ]);
+
+            return;
+        }
+
+        $role = Role::findOrCreate(User::PROVIDER_ROLE);
+        $this->invites->invite($record, [
+            'name' => $data['name'],
+            'email' => $email,
+            'mobile' => $data['phoneNo'] ?? null,
+        ], [$role->id]);
     }
 }

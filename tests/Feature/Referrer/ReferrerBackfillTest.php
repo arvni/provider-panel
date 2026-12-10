@@ -18,7 +18,9 @@ class ReferrerBackfillTest extends TestCase
 
     public function test_existing_records_are_given_their_users_center(): void
     {
-        Artisan::call('migrate:rollback', ['--step' => 3]);
+        // Back to just before the referrers table, wherever later migrations stand.
+        $steps = DB::table('migrations')->where('migration', '>=', '2026_12_10_000001_create_referrers_table')->count();
+        Artisan::call('migrate:rollback', ['--step' => $steps]);
 
         $now = now();
         $user = fn (string $name, ?int $referrerId) => DB::table('users')->insertGetId([

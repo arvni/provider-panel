@@ -96,7 +96,10 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsActive(): void
     {
-        if (User::where('email', $this->input('email'))->where('active', true)->count() === 1) {
+        $user = User::where('email', $this->input('email'))->where('active', true)->first();
+
+        // A center the LIS has switched off locks out its whole team.
+        if ($user && ($user->referrer === null || $user->referrer->active)) {
             return;
         }
 
