@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CollectRequestStatus;
+use App\Models\Concerns\BelongsToReferrer;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,9 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * @property int|null $referrer_id
+ */
 class CollectRequest extends Model
 {
-    use HasFactory, Searchable;
+    use BelongsToReferrer, HasFactory, Searchable;
 
     protected $searchable = [
         'user.name',
@@ -22,6 +26,7 @@ class CollectRequest extends Model
     ];
 
     protected $fillable = [
+        'referrer_id',
         'user_id',
         'details',
         'status',

@@ -25,7 +25,7 @@ class DashboardController extends Controller
         $notDownloadedReports = $this->orderRepository->notDownloadedOrdersReportCount();
         // Open pre-orders where BION is waiting on this center.
         $preOrdersNeedingAction = PreOrder::query()
-            ->where('user_id', auth()->id())
+            ->ownedBy(auth()->user())
             ->whereNull('closed_at')
             ->where('action_owner', 'center')
             ->count();

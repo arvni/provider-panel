@@ -26,7 +26,7 @@ class PreOrderController extends Controller
         $user = $request->user();
 
         $preOrders = PreOrder::query()
-            ->where('user_id', $user->id)
+            ->ownedBy($user)
             ->when($filters['waiting'] ?? null, fn ($q, $owner) => $q->where('action_owner', $owner))
             ->when(isset($filters['closed']), fn ($q) => $filters['closed'] ? $q->whereNotNull('closed_at') : $q->whereNull('closed_at'))
             ->when($filters['search'] ?? null, fn ($q, $s) => $q->where('code', 'like', "%$s%"))
@@ -48,7 +48,7 @@ class PreOrderController extends Controller
 
         // New pre-orders the LIS hasn't created yet, or refused.
         $sending = PreOrderAction::query()
-            ->where('user_id', $user->id)
+            ->ownedBy($user)
             ->where('type', 'create')
             ->whereNull('pre_order_id')
             ->where('created_at', '>=', now()->subDays(7))
@@ -94,7 +94,7 @@ class PreOrderController extends Controller
         // release, so the order placed from it is filled in with the same patients.
         $patients = DB::transaction(fn () => array_map(function (array $p) use ($user) {
             if (! empty($p['id'])) {
-                return ['patient' => Patient::query()->where('user_id', $user->id)->findOrFail($p['id']), 'relationship' => $p['relationship'] ?? null];
+                return ['patient' => Patient::query()->ownedBy($user)->findOrFail($p['id']), 'relationship' => $p['relationship'] ?? null];
             }
             $patient = new Patient([
                 'fullName' => $p['fullName'],

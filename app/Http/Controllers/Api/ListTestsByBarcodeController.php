@@ -23,7 +23,7 @@ class ListTestsByBarcodeController extends Controller
     {
         $request->validate([
             'barcode' => ['required', function ($attribute, $value, $fail) {
-                $query = Material::query()->where('barcode', $value ?? '')->where('user_id', auth()->user()->id);
+                $query = Material::query()->where('barcode', $value ?? '')->ownedBy(auth()->user());
                 if ($query->clone()->count() < 1) {
                     $fail("There isn't any Material With this sample ID");
                 }

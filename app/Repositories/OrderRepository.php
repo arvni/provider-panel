@@ -94,7 +94,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     public function listCollectable(int $userId, ?string $search = null, int $limit = 100): Collection|array
     {
         return $this->query
-            ->where('orders.user_id', $userId)
+            ->ownedByUserId($userId)
             ->where('orders.status', OrderStatus::REQUESTED)
             ->whereNull('orders.collect_request_id')
             ->with(['Tests:id,name', 'Patient:id,fullName,reference_id'])
@@ -108,7 +108,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     {
         return $this->query
             ->select(['id', 'main_patient_id', 'updated_at', 'created_at', 'status', 'user_id'])
-            ->where('user_id', auth()->user()->id)
+            ->ownedBy(auth()->user())
             ->withAggregate('Tests', 'name')
             ->withAggregate('Patient', 'fullName')
             ->latest()
@@ -119,7 +119,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     public function notDownloadedOrdersReportCount()
     {
         return $this->query
-            ->where('user_id', auth()->user()->id)
+            ->ownedBy(auth()->user())
             ->where('status', OrderStatus::REPORTED)
             ->count();
     }
@@ -424,7 +424,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
 
     public function getUserOrders(array $queryData = [])
     {
-        $this->query = auth()->user()->Orders()->getQuery();
+        $this->query = Order::query()->ownedBy(auth()->user());
 
         return $this->list($queryData);
     }

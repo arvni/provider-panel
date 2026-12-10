@@ -72,9 +72,7 @@ class OrderObserver
         }
 
         if (in_array($order->status, OrderStatus::notifiable(), true)) {
-            $order->load('User');
-            $users = [$order->User];
-            Notification::send($users, new OrderStatusUpdated($order));
+            Notification::send($order->centerRecipients(), new OrderStatusUpdated($order));
         }
     }
 
@@ -114,9 +112,7 @@ class OrderObserver
     public function deleted(Order $order): void
     {
         if (! in_array($order->status->value, [OrderStatus::REQUESTED->value, OrderStatus::PENDING->value])) {
-            $order->load('User');
-            $users = [$order->User];
-            Notification::send($users, new OrderRemovedByAdmin($order->orderId));
+            Notification::send($order->centerRecipients(), new OrderRemovedByAdmin($order->orderId));
         }
     }
 }

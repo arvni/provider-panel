@@ -44,7 +44,7 @@ class TestRepository extends BaseRepository implements TestRepositoryInterface
             ->withAggregate('Consent', 'file')
             ->withAggregate('Instruction', 'file')
             ->withAggregate('OrderForm', 'file')
-            ->with(['sampleTypes']);
+            ->with(['SampleTypes']);
         if (isset($queryData['active'])) {
             $this->query->active();
         }

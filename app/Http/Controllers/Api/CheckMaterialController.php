@@ -17,8 +17,7 @@ class CheckMaterialController extends Controller
         $barcode = $request->get('sampleId');
         // Scope to the authenticated provider; never trust a client-supplied user
         // id (that allowed enumerating any provider's materials).
-        $user = $request->user()->id;
-        $material = Material::query()->where('barcode', $barcode)->where('user_id', $user);
+        $material = Material::query()->where('barcode', $barcode)->ownedBy($request->user());
         if ($material->clone()->count() < 1) {
             return response()->json(['message' => "There isn't any Material With this sample ID", 'success' => false], 403);
         }

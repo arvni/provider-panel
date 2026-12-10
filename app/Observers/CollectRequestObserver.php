@@ -146,14 +146,8 @@ class CollectRequestObserver
      */
     private function getCustomerNotificationRecipients(CollectRequest $collectRequest): array
     {
-        $users = [];
-
-        // Add the request owner
-        if ($collectRequest->user) {
-            $users[] = $collectRequest->user;
-        }
-
-        return array_filter($users);
+        // Everyone at the center, not only the user who raised it.
+        return $collectRequest->centerRecipients()->all();
     }
 
     /**

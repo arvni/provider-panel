@@ -10,6 +10,7 @@ use App\Models\Material;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Patient;
+use App\Models\Referrer;
 use App\Models\Sample;
 use App\Models\User;
 use Carbon\Carbon;
@@ -193,7 +194,7 @@ class OrderImportController extends Controller
     private function processOrderImport(array $data): array
     {
         $orderData = $data['order'];
-        $userId = User::where('referrer_id', $data['referrer_id'])->first()->id;
+        $userId = Referrer::primaryUserFor($data['referrer_id'])?->id;
         if (! $userId) {
             abort(422, 'data missing referrer not found');
         }
@@ -211,7 +212,7 @@ class OrderImportController extends Controller
 
         if (! $existingOrder && ! empty($orderData['referrer_order_id'])) {
             $existingOrder = Order::where('id', $orderData['referrer_order_id'])
-                ->where('user_id', $userId)
+                ->ownedByUserId($userId)
                 ->first();
         }
 
@@ -339,7 +340,7 @@ class OrderImportController extends Controller
         $sampleType = $this->findOrCreateSampleType($sampleData['sampleType']);
         // The same lab patient can exist in several centers, one row each: only
         // this center's row is the sample's patient.
-        $patient = Patient::where('user_id', $userId)
+        $patient = Patient::ownedByUserId($userId)
             ->where('server_id', $sampleData['patientId'])
             ->first();
 
@@ -347,7 +348,7 @@ class OrderImportController extends Controller
         // in the `sampleId` field, so match the material against that.
         $materialId = null;
         if (! empty($sampleData['sampleId'])) {
-            $material = Material::where('user_id', $userId)
+            $material = Material::ownedByUserId($userId)
                 ->where('barcode', $sampleData['sampleId'])
                 ->first();
             if ($material) {

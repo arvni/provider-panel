@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OrderStatus;
 use App\Enums\OrderStep;
+use App\Models\Concerns\BelongsToReferrer;
 use App\Traits\Searchable;
 use App\Traits\Statusable;
 use Carbon\Carbon;
@@ -13,9 +14,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * @property int|null $referrer_id
+ */
 class Order extends Model
 {
-    use HasFactory, Searchable, Statusable;
+    use BelongsToReferrer, HasFactory, Searchable, Statusable;
 
     protected $searchable = [
         'id',
@@ -24,6 +28,7 @@ class Order extends Model
     ];
 
     protected $fillable = [
+        'referrer_id',
         'status',
         'step',
         'orderForms',

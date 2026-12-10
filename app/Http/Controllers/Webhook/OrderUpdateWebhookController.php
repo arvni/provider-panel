@@ -9,6 +9,7 @@ use App\Models\CollectRequest;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Patient;
+use App\Models\Referrer;
 use App\Models\Sample;
 use App\Models\User;
 use Carbon\Carbon;
@@ -170,7 +171,7 @@ class OrderUpdateWebhookController extends Controller
     {
         $orderData = $data['order'];
 
-        $user = User::where('referrer_id', $data['referrer_id'])->first();
+        $user = Referrer::primaryUserFor($data['referrer_id']);
         if (! $user) {
             abort(422, 'Referrer not found');
         }
@@ -351,7 +352,7 @@ class OrderUpdateWebhookController extends Controller
 
         // The same lab patient can exist in several centers, one row each: only
         // this center's row is the sample's patient.
-        $patient = Patient::where('user_id', $userId)
+        $patient = Patient::ownedByUserId($userId)
             ->where('server_id', $sampleData['patientId'])
             ->first();
 

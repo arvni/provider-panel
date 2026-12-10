@@ -20,7 +20,7 @@ class CollectRequestPolicy
      */
     public function view(User $user, CollectRequest $collectRequest): bool
     {
-        return $user->can('Admin.CollectRequest.Show') || $collectRequest->user_id === $user->id;
+        return $user->can('Admin.CollectRequest.Show') || $collectRequest->isOwnedBy($user);
     }
 
     /**

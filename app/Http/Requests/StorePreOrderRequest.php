@@ -16,7 +16,7 @@ class StorePreOrderRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->user()->id;
+        $referrerId = $this->user()->referrer_id;
 
         return [
             'start_mode' => ['required', Rule::in(['tests', 'describe'])],
@@ -24,7 +24,7 @@ class StorePreOrderRequest extends FormRequest
             'referral_reason' => ['nullable', 'required_if:start_mode,describe', 'string', 'max:5000'],
             'patients' => ['required', 'array', 'min:1', 'max:10'],
             // Either one of this center's patients…
-            'patients.*.id' => ['nullable', 'integer', Rule::exists('patients', 'id')->where('user_id', $userId)],
+            'patients.*.id' => ['nullable', 'integer', Rule::exists('patients', 'id')->where('referrer_id', $referrerId)],
             // …or a new one.
             'patients.*.fullName' => ['required_without:patients.*.id', 'nullable', 'string', 'max:255'],
             'patients.*.gender' => ['required_without:patients.*.id', 'nullable', Rule::in(['-1', '0', '1', -1, 0, 1])],
@@ -39,7 +39,7 @@ class StorePreOrderRequest extends FormRequest
             'patients.*.relationship' => ['nullable', Rule::in(['self', 'spouse', 'partner', 'child', 'parent', 'sibling', 'fetus', 'other'])],
             'tests' => ['nullable', 'required_if:start_mode,tests', 'array', 'max:30'],
             // Only this center's tests that are switched on for pre-orders.
-            'tests.*.id' => ['required', 'integer', Rule::exists('test_user', 'test_id')->where('user_id', $userId), Rule::exists('tests', 'id')->whereNotNull('flow_id')],
+            'tests.*.id' => ['required', 'integer', Rule::exists('referrer_test', 'test_id')->where('referrer_id', $referrerId), Rule::exists('tests', 'id')->whereNotNull('flow_id')],
             'tests.*.patient_index' => ['nullable', 'integer', 'min:0', 'max:9'],
             // Answers to the test's scope questions, e.g. {genes: 2, hla: true}.
             'tests.*.scope' => ['nullable', 'array', 'max:10'],

@@ -11,8 +11,7 @@ use App\Models\Sample;
 use App\Models\SampleType;
 use App\Models\Test;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Log;
-
+use Illuminate\Support\Arr;
 /**
  * Shared sync helpers for the order import/update and patient webhooks.
  *
@@ -23,6 +22,8 @@ use Illuminate\Support\Facades\Log;
  * patient/test/sample-type helpers live here so a record synced through any of
  * the webhooks resolves to the same local row.
  */
+use Illuminate\Support\Facades\Log;
+
 trait HandlesCollectRequests
 {
     /**
@@ -33,7 +34,8 @@ trait HandlesCollectRequests
      */
     protected function createOrUpdatePatient(array $patientData, int $userId): Patient
     {
-        $query = Patient::where('user_id', $userId);
+        // Any of the center's patients, whichever team member registered it.
+        $query = Patient::ownedByUserId($userId);
 
         if (! empty($patientData['id'])) {
             $query->where('server_id', $patientData['id']);
@@ -60,7 +62,8 @@ trait HandlesCollectRequests
         ];
 
         if ($patient) {
-            $patient->fill($attributes);
+            // The patient stays with whoever on the team registered it.
+            $patient->fill(Arr::except($attributes, ['user_id']));
             if ($patient->isDirty()) {
                 $patient->save();
             }
@@ -163,7 +166,8 @@ trait HandlesCollectRequests
         ];
 
         if ($collectRequest) {
-            $collectRequest->update($attributes);
+            // The request stays with whoever on the team raised it.
+            $collectRequest->update(Arr::except($attributes, ['user_id']));
 
             return $collectRequest;
         }

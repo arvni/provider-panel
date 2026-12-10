@@ -58,7 +58,7 @@ class StoreCollectRequestRequest extends FormRequest
 
                 $orderIds = array_map('intval', $this->input('selectedOrders', []));
                 $collectable = Order::whereIn('id', $orderIds)
-                    ->where('user_id', $this->integer('user_id'))
+                    ->ownedByUserId($this->integer('user_id'))
                     ->where('status', OrderStatus::REQUESTED)
                     ->whereNull('collect_request_id')
                     ->pluck('id')

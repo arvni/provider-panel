@@ -8,11 +8,13 @@ use App\Interfaces\OrderFormRepositoryInterface;
 use App\Models\Order;
 use App\Models\Patient;
 use App\Models\PreOrder;
+use App\Models\Referrer;
 use App\Models\Test;
 use App\Models\User;
 use App\Notifications\PreOrderStageChanged;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Applies LIS snapshots to the local mirror. A snapshot always carries the whole center-visible
@@ -25,7 +27,7 @@ class PreOrderMirror
      */
     public function apply(array $snapshot): bool
     {
-        $user = User::query()->where('referrer_id', $snapshot['referrer_id'])->first();
+        $user = Referrer::primaryUserFor($snapshot['referrer_id']);
         if (! $user) {
             Log::warning('Pre-order snapshot for an unknown referrer', ['referrer_id' => $snapshot['referrer_id'], 'pre_order' => $snapshot['id']]);
 
@@ -41,7 +43,8 @@ class PreOrderMirror
             $before = $preOrder ? [$preOrder->stage, $preOrder->snapshot['stage']['reminded_at'] ?? null] : [null, null];
             $preOrder ??= new PreOrder(['server_id' => $snapshot['id']]);
             $preOrder->fill([
-                'user_id' => $user->id,
+                'user_id' => $preOrder->user_id ?? $user->id,
+                'referrer_id' => $snapshot['referrer_id'],
                 'code' => $snapshot['code'],
                 'version' => $snapshot['version'],
                 'stage' => $snapshot['stage']['code'],
@@ -67,9 +70,9 @@ class PreOrderMirror
     {
         $reminded = $preOrder->snapshot['stage']['reminded_at'] ?? null;
         if ($preOrder->stage !== $stageBefore && array_key_exists($preOrder->stage, PreOrderStageChanged::STAGES)) {
-            $user->notify(new PreOrderStageChanged($preOrder));
+            Notification::send($preOrder->centerRecipients(), new PreOrderStageChanged($preOrder));
         } elseif ($reminded !== null && $reminded !== $remindedBefore && $preOrder->action_owner === 'center') {
-            $user->notify(new PreOrderStageChanged($preOrder, reminder: true));
+            Notification::send($preOrder->centerRecipients(), new PreOrderStageChanged($preOrder, reminder: true));
         }
     }
 
@@ -88,7 +91,7 @@ class PreOrderMirror
         // Patient refs are the panel's own patient ids, sent when the pre-order was created; only
         // this center's patients are ever used.
         $refs = array_values(array_unique(array_filter(array_column($release['items'], 'patient_ref'))));
-        $patients = Patient::query()->where('user_id', $user->id)->whereIn('id', $refs)->get()->keyBy('id');
+        $patients = Patient::query()->ownedBy($user)->whereIn('id', $refs)->get()->keyBy('id');
 
         $missing = array_diff(array_column($release['items'], 'test_id'), $tests->keys()->all());
         if ($missing || $patients->isEmpty()) {

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Test extends Model
@@ -49,7 +50,10 @@ class Test extends Model
         return $this->belongsTo(OrderForm::class);
     }
 
-    public function SampleTypes()
+    /**
+     * @return HasMany<SampleTypeTest, $this>
+     */
+    public function SampleTypes(): HasMany
     {
         return $this->hasMany(SampleTypeTest::class)
             ->with(['SampleType']);

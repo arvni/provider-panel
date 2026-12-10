@@ -79,12 +79,6 @@ parameters:
 			path: app/Http/Controllers/AddOrderByBarcodeController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$Tests\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Admin/EditUserTestsListController.php
-
-		-
 			message: '#^Relation ''Sample'' is not found in App\\Models\\Material model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -239,12 +233,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/Webhook/OrderImportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\OrderMaterial\:\:\$User\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Webhook/OrderMaterialUpdateWebhookController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>details" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -563,12 +551,6 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: app/Notifications/OrderStatusUpdated.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{\}\|array\{App\\Models\\User\}\) to function array_filter does not contain falsy values, the array will always stay the same\.$#'
-			identifier: arrayFilter.same
-			count: 1
-			path: app/Observers/CollectRequestObserver.php
 
 		-
 			message: '#^Attribute class JetBrains\\PhpStorm\\ArrayShape does not exist\.$#'

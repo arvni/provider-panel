@@ -46,9 +46,7 @@ class OrderMaterialUpdateWebhookController extends Controller
                     ]);
                 }
             }
-            $orderMaterial->loadMissing('User');
-            $users = [$orderMaterial->User];
-            Notification::send($users, new OrderMaterialUpdated($orderMaterial));
+            Notification::send($orderMaterial->centerRecipients(), new OrderMaterialUpdated($orderMaterial));
             $this->orderMaterialRepository->update($orderMaterial, ['status' => OrderMaterialStatus::GENERATED]);
         }
 

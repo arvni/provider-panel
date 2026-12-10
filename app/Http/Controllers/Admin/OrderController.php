@@ -58,7 +58,7 @@ class OrderController extends Controller
         // provider to mail.
         $order->load('User');
 
-        Notification::send([$order->User], new OrderStatusUpdated($order));
+        Notification::send($order->centerRecipients(), new OrderStatusUpdated($order));
 
         return back()->with([
             'status' => sprintf(
