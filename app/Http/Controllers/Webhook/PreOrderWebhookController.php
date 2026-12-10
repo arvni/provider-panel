@@ -55,7 +55,7 @@ class PreOrderWebhookController extends Controller
         ]);
         // A create learns its pre-order here, once the snapshot for it has arrived.
         if (! $action->pre_order_id && isset($result['pre_order_id'])) {
-            $action->pre_order_id = PreOrder::query()->where('server_id', $result['pre_order_id'])->where('user_id', $action->user_id)->value('id');
+            $action->pre_order_id = PreOrder::query()->where('server_id', $result['pre_order_id'])->where('referrer_id', $action->referrer_id)->value('id');
         }
         $action->save();
 

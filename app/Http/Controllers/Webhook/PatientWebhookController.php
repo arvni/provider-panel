@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Webhook\Concerns\HandlesCollectRequests;
 use App\Models\Order;
 use App\Models\Patient;
+use App\Models\Referrer;
 use App\Models\User;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Http\JsonResponse;
@@ -52,7 +53,7 @@ class PatientWebhookController extends Controller
 
         $data = $validator->validated();
 
-        $user = User::where('referrer_id', $data['referrer_id'])->first();
+        $user = Referrer::primaryUserFor($data['referrer_id']);
         if (! $user) {
             Log::warning('Patient webhook referrer not found', ['referrer_id' => $data['referrer_id']]);
 
@@ -133,7 +134,7 @@ class PatientWebhookController extends Controller
             $order = Order::where('id', $orderId)->first();
         }
 
-        if (! $order || $order->user_id !== $userId) {
+        if (! $order || ! Order::query()->whereKey($order->id)->ownedByUserId($userId)->exists()) {
             return null;
         }
 

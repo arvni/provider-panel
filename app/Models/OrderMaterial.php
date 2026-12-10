@@ -3,16 +3,21 @@
 namespace App\Models;
 
 use App\Enums\OrderMaterialStatus;
+use App\Models\Concerns\BelongsToReferrer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * @property int|null $referrer_id
+ */
 class OrderMaterial extends Model
 {
-    use HasFactory;
+    use BelongsToReferrer, HasFactory;
 
     protected $fillable = [
+        'referrer_id',
         'amount',
         'server_id',
         'status',

@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Interfaces\MaterialRepositoryInterface;
 use App\Interfaces\SampleTypeRepositoryInterface;
 use App\Models\OrderMaterial;
-use App\Models\User;
+use App\Models\Referrer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -33,7 +33,7 @@ class OrderMaterialImportWebhookController extends Controller
             return response()->json(['success' => true, 'message' => 'Already imported']);
         }
 
-        $user = User::where('referrer_id', $data['referrer']['id'])->first();
+        $user = Referrer::primaryUserFor($data['referrer']['id']);
         $sampleType = $this->sampleTypeRepository->getByServerId($data['sample_type']['id']);
 
         if (! $user || ! $sampleType) {

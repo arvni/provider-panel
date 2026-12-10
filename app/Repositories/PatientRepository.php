@@ -20,7 +20,7 @@ class PatientRepository extends BaseRepository implements PatientRepositoryInter
     public function list(array $queryData = []): LengthAwarePaginator
     {
         $this->query
-            ->where('user_id', auth()->user()->id)
+            ->ownedBy(auth()->user())
             ->with('RelatedPatients')
             ->withCount(['Orders', 'OrderItems']);
 
@@ -40,7 +40,7 @@ class PatientRepository extends BaseRepository implements PatientRepositoryInter
      */
     public function getAll(array $queryData = []): Collection|array
     {
-        $this->query->where('user_id', auth()->user()->id);
+        $this->query->ownedBy(auth()->user());
 
         if (isset($queryData['filters'])) {
             $this->applyFilter($queryData['filters']);

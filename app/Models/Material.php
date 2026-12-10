@@ -2,14 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToReferrer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int|null $referrer_id
+ */
 class Material extends Model
 {
-    use HasFactory;
+    use BelongsToReferrer, HasFactory;
 
     protected $fillable = [
+        'referrer_id',
         'order_material_id',
         'sample_type_id',
         'barcode',

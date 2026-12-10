@@ -21,7 +21,7 @@ class OrderPolicy
      */
     public function view(User $user, Order $order): bool
     {
-        return $user->can('Admin.Order.Show') || $user->id == $order->user_id;
+        return $user->can('Admin.Order.Show') || $order->isOwnedBy($user);
     }
 
     /**
@@ -37,7 +37,7 @@ class OrderPolicy
      */
     public function update(User $user, Order $order): bool
     {
-        return $user->can('Admin.Order.Update') || (($order->status === OrderStatus::PENDING || $order->status === OrderStatus::REQUESTED) && $user->id == $order->user_id);
+        return $user->can('Admin.Order.Update') || (($order->status === OrderStatus::PENDING || $order->status === OrderStatus::REQUESTED) && $order->isOwnedBy($user));
     }
 
     /**
@@ -45,7 +45,7 @@ class OrderPolicy
      */
     public function delete(User $user, Order $order): bool
     {
-        return $user->can('Admin.Order.Delete') || (($order->status === OrderStatus::PENDING || $order->status === OrderStatus::REQUESTED) && $user->id == $order->user_id);
+        return $user->can('Admin.Order.Delete') || (($order->status === OrderStatus::PENDING || $order->status === OrderStatus::REQUESTED) && $order->isOwnedBy($user));
     }
 
     /**
@@ -77,6 +77,6 @@ class OrderPolicy
 
     public function report(User $user, Order $order): bool
     {
-        return ($user->can('Admin.Order.Show') || $user->id == $order->user_id) && ($order->status == OrderStatus::REPORTED || $order->status == OrderStatus::REPORT_DOWNLOADED);
+        return ($user->can('Admin.Order.Show') || $order->isOwnedBy($user)) && ($order->status == OrderStatus::REPORTED || $order->status == OrderStatus::REPORT_DOWNLOADED);
     }
 }

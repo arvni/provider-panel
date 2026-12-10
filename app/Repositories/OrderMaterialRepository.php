@@ -31,8 +31,8 @@ class OrderMaterialRepository extends BaseRepository implements OrderMaterialRep
 
     public function getUserOrders(array $queryData = [])
     {
-        $this->query = auth()->user()->OrderMaterials()
-            ->getQuery()
+        $this->query = OrderMaterial::query()
+            ->ownedBy(auth()->user())
             ->withAggregate('SampleType', 'name');
 
         return $this->list($queryData);

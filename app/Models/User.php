@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Traits\Searchable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -111,9 +113,38 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(OrderMaterial::class);
     }
 
+    /**
+     * The tests this user may order. For a center user that is the center's
+     * list (referrer_test), shared by the whole team; a user with no center
+     * keeps a personal list (test_user).
+     *
+     * @return BelongsToMany<Test, $this>
+     */
     public function Tests()
     {
+        if ($this->referrer_id) {
+            return $this->belongsToMany(Test::class, 'referrer_test', 'referrer_id', 'test_id', 'referrer_id', 'id')
+                ->withTimestamps();
+        }
+
         return $this->belongsToMany(Test::class);
+    }
+
+    /**
+     * @return BelongsTo<Referrer, $this>
+     */
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(Referrer::class);
+    }
+
+    /**
+     * Whether this user is the owner of their center.
+     */
+    public function isReferrerOwner(): bool
+    {
+        return $this->referrer_id !== null
+            && (int) $this->referrer?->owner_user_id === (int) $this->id;
     }
 
     /**

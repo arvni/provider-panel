@@ -33,7 +33,7 @@ class CollectRequestRepository extends BaseRepository implements CollectRequestR
 
         // Filter by user_id if provided (for regular users)
         if (isset($queryData['user_id'])) {
-            $this->query->where('user_id', $queryData['user_id']);
+            $this->query->ownedByUserId((int) $queryData['user_id']);
         }
 
         if (isset($queryData['filters'])) {
@@ -97,7 +97,7 @@ class CollectRequestRepository extends BaseRepository implements CollectRequestR
             $collectRequest->refresh();
 
             $attachable = Order::whereIn('id', $collectRequestDetails['selectedOrders'])
-                ->where('user_id', $userId)
+                ->ownedByUserId($userId)
                 ->where('status', OrderStatus::REQUESTED)
                 ->whereNull('collect_request_id');
 

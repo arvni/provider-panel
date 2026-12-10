@@ -130,9 +130,8 @@ class StoreStandaloneCollectRequestController extends Controller
      */
     private function notifyKitsOrdered(CollectRequest $collectRequest, Collection $orderMaterials, User $provider): void
     {
-        // The materials are always ordered for the provider raising the
-        // request, so they are the owner the Order Materials page would notify.
-        Notification::send([$provider], new KitOrderRequested($collectRequest->id));
+        // The kits are ordered for the provider's center: everyone there hears.
+        Notification::send($collectRequest->centerRecipients(), new KitOrderRequested($collectRequest->id));
         AdminNotificationService::sendKitOrderNotification(
             $collectRequest,
             $orderMaterials,

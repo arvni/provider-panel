@@ -5,14 +5,19 @@ namespace App\Models;
 use App\Enums\ConsanguineousParents;
 use App\Enums\Gender;
 use App\Enums\Nationality;
+use App\Models\Concerns\BelongsToReferrer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int|null $referrer_id
+ */
 class Patient extends Model
 {
-    use HasFactory;
+    use BelongsToReferrer, HasFactory;
 
     protected $fillable = [
+        'referrer_id',
         'fullName',
         'nationality',
         'dateOfBirth',

@@ -41,7 +41,7 @@ class CheckSampleMaterial implements ValidationRule
             // Then check if it belongs to current user
             $query = Material::query()
                 ->where('barcode', $barcode)
-                ->where('user_id', auth()->user()->id);
+                ->ownedBy(auth()->user());
 
             if ($query->clone()->count() < 1) {
                 $fail("Material with barcode '{$barcode}' does not belong to your account.");
