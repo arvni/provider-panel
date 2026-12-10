@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AcceptInviteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
@@ -63,4 +64,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+});
+
+// Invited center users set their password from a signed, single-use link.
+Route::middleware(['signed', 'throttle:10,1'])->group(function () {
+    Route::get('invites/{user}', [AcceptInviteController::class, 'show'])->name('invites.show');
+    Route::post('invites/{user}', [AcceptInviteController::class, 'store'])->name('invites.store');
 });

@@ -288,6 +288,17 @@ const Index = ({ orders: { data: ordersData, ...pagination }, request }) => {
             },
         },
         {
+            field: "user_name",
+            title: "Created by",
+            type: "text",
+            sortable: false,
+            render: (row) => (
+                <Typography variant="body2" color="text.secondary">
+                    {row.user_name ?? "—"}
+                </Typography>
+            ),
+        },
+        {
             field: "patient_full_name",
             title: "Patient Name",
             type: "text",

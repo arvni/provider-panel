@@ -14,6 +14,8 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\OrderFormController;
 use App\Http\Controllers\Admin\OrderMaterialController as OrderMaterialAdminController;
 use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\ReferrerController;
+use App\Http\Controllers\Admin\ReferrerUserController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SampleTypeController;
 use App\Http\Controllers\Admin\SyncReferrersController;
@@ -84,6 +86,13 @@ Route::middleware('auth')->group(function () {
         Route::put('/users/{user}/notifications', [UserNotificationPreferenceController::class, 'update'])->name('users.notifications.update');
         Route::put('/users/{user}/tests', UpdateUserTestsListController::class)->name('users.tests.update');
         Route::resource('/users', UserController::class);
+        // Center teams: BION staff invite and manage each center's users.
+        Route::get('/referrers', [ReferrerController::class, 'index'])->name('referrers.index');
+        Route::get('/referrers/{referrer}', [ReferrerController::class, 'show'])->name('referrers.show');
+        Route::put('/referrers/{referrer}/owner', [ReferrerController::class, 'setOwner'])->name('referrers.owner');
+        Route::post('/referrers/{referrer}/users', [ReferrerUserController::class, 'store'])->name('referrers.users.store');
+        Route::post('/referrers/{referrer}/users/{user}/resend', [ReferrerUserController::class, 'resend'])->name('referrers.users.resend');
+        Route::put('/referrers/{referrer}/users/{user}/active', [ReferrerUserController::class, 'updateActive'])->name('referrers.users.active');
         Route::put('/change-password/{user}', ChangePasswordController::class)->name('users.updatePassword');
         Route::resource('/roles', RoleController::class);
         Route::resource('/permissions', PermissionController::class)->except(['create', 'edit']);

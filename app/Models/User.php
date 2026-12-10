@@ -86,6 +86,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'mobile_verified_at' => 'datetime',
         'meta' => 'json',
+        'invited_at' => 'datetime',
+        'invite_accepted_at' => 'datetime',
     ];
 
     public function RegisteredPatients()
