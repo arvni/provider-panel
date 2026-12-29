@@ -25,6 +25,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // nginx terminates TLS and reaches the app over the private Docker
+        // network (no published port). Trusting it makes Laravel see https
+        // and the client's IP: signed links (invites) and per-IP rate
+        // limits depend on both.
+        $middleware->trustProxies(at: [
+            '127.0.0.1',
+            '10.0.0.0/8',
+            '172.16.0.0/12',
+            '192.168.0.0/16',
+        ]);
+
         $middleware->web(append: [
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,

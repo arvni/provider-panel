@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\URL;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -102,6 +103,24 @@ class TeamInviteTest extends TestCase
 
         $this->get($oldUrl)->assertRedirect(route('login'));
         $this->get(app(TeamInvites::class)->url($user->fresh()))->assertOk();
+    }
+
+    public function test_an_https_link_opens_behind_the_tls_proxy(): void
+    {
+        $this->invite();
+        $user = User::where('email', 'second@example.com')->sole();
+
+        // Signed as https (production), but nginx reaches the app over plain
+        // http from the Docker network and says so in X-Forwarded-Proto.
+        URL::forceScheme('https');
+        $url = app(TeamInvites::class)->url($user);
+        URL::forceScheme(null);
+        $plain = preg_replace('/^https:/', 'http:', $url);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.2'])
+            ->withHeader('X-Forwarded-Proto', 'https')
+            ->get($plain)
+            ->assertOk();
     }
 
     public function test_an_expired_link_is_refused(): void
